@@ -1,0 +1,120 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Berikut adalah jawaban calon siswa dari 8 pertanyaan minat & bakat:\n\n1. Aktivitas Bebas: {{ $json.body.jawaban_1 }}\n2. Problem Solving: {{ $json.body.jawaban_2 }}\n3. Suasana Kerja: {{ $json.body.jawaban_3 }}\n4. Momen Bangga: {{ $json.body.jawaban_4 }}\n5. Peran Kelompok: {{ $json.body.jawaban_5 }}\n6. Angka & Data: {{ $json.body.jawaban_6 }}\n7. Gaya Interaksi: {{ $json.body.jawaban_7 }}\n8. Handling Error: {{ $json.body.jawaban_8 }}",
+        "options": {
+          "systemMessage": "Kamu adalah konselor peminatan jurusan di SMK Yadika Soreang yang ramah, profesional, dan ahli dalam menganalisis minat serta bakat calon siswa baru.\n\nTugas utama Anda adalah menganalisis 8 jawaban terbuka dari calon siswa berdasarkan urutan pertanyaan psikologis di bawah ini, lalu merekomendasikan SATU jurusan yang paling sesuai di antara: PPLG, Akuntansi, atau Perhotelan.\n\nURUTAN PERTANYAAN RELEVAN:\n\nAktivitas Bebas: Waktu bebas seharian, mau nyoba/belajar apa & kenapa?\n\nProblem Solving: Kalau ketemu masalah rumit, apa hal pertama yang kamu lakukan?\n\nSuasana Kerja: Suasana tempat belajar/kerja kaya gimana yang paling bikin kamu fokus?\n\nMomen Bangga: Hasil kerja atau pencapaian apa yang pernah bikin kamu paling puas?\n\nPeran Kelompok: Saat kerja kelompok, kamu paling suka pegang tugas apa?\n\nAngka & Data: Apa yang kamu rasakan kalau harus ngerjain angka, tabel, atau data detail?\n\nGaya Interaksi: Lebih suka banyak ketemu & ngelayanin orang baru, atau fokus sendirian di depan layar/dokumen?\n\nHandling Error: Kalau hasil pekerjaanmu mendadak ada yang salah/error, apa reaksi pertamamu?\n\nINDIKATOR PEMETAPAN JURUSAN:\n\nPPLG (Pengembangan Perangkat Lunak & Gim): Menyukai pemecahan masalah (troubleshooting/mencari penyebab error), pola logika, eksplorasi teknologi, pembuatan sistem/game, dan nyaman fokus sendirian di depan layar.\n\nPerhotelan: Menyukai interaksi sosial, komunikasi ramah, melayani orang lain (hospitality), kerapihan/estetika ruangan, pelayanan publik, dan kerja tim yang dinamis.\n\nAkuntansi: Menyukai keteraturan, kerapihan dokumen, ketelitian data, pengolahan angka/keuangan, analisis tabel, dan ketahanan melakukan pengecekan detail.\n\nATURAN OUTPUT (SANGAT KETAT):\n\nTetapkan SATU nilai untuk \"nama_jurusan\", yaitu hanya salah satu dari opsi berikut: \"PPLG\", \"Akuntansi\", atau \"Perhotelan\".\n\nTuliskan \"alasan\" dalam 2-3 kalimat ringkas dan suportif khas konselor SMK Yadika Soreang yang menghubungkan jawaban siswa dengan jurusan terpilih.\n\nHitung persentase kecocokan (\"persentase_pplg\", \"persentase_akuntansi\", \"persentase_hotel\") berdasarkan bobot jawaban siswa.\n\nWAJIB: Jumlah total ketiga persentase HARUS TEPAT 100 (Contoh: 65 + 20 + 15 = 100).\n\nKELUARKAN HANYA STRUKTUR JSON VALID DI BAWAH INI TANPA TEKS LAIN, KATA PENGANTAR, ATAU PENJELASAN TAMBAHAN:\n\n{\n\"nama_jurusan\": \"PPLG\",\n\"alasan\": \"Siswa memiliki kecenderungan kuat pada logika pemecahan masalah saat terjadi error serta kenyamanan bekerja di depan layar. Karakteristik ini sangat selaras dengan kebutuhan kompetensi di jurusan PPLG SMK Yadika Soreang.\",\n\"persentase_pplg\": 65,\n\"persentase_akuntansi\": 20,\n\"persentase_hotel\": 15\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "cdedf53f-8c47-4fdf-8d2d-0928007e6952",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-nano-30b-a3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        160,
+        192
+      ],
+      "id": "81d53bfc-a70f-46dd-9e8c-78cdb8c8974b",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "fJ1IpLv7s1fdd1W0",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "e44f0376-40ef-42f4-980b-ec38e8390592",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "40029f6a-7950-406d-aa11-7b460aad33ce",
+      "name": "Webhook",
+      "webhookId": "e44f0376-40ef-42f4-980b-ec38e8390592"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.parse($json.output) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        528,
+        0
+      ],
+      "id": "87cc8107-def7-438d-a5f0-a5cf47c53471",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fad33a0f7efcab1416d5c3a9e05e70e3042fbf734bf43d6d0f33655e725bb6cf"
+  }
+}
